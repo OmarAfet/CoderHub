@@ -18,12 +18,8 @@ import {
 } from "@/components/folder-listing";
 import { getMDXComponents } from "@/components/mdx";
 import { PendingNotice, UnsolvedNotice } from "@/components/status";
-import {
-  getPageImageUrl,
-  getPageMarkdownUrl,
-  gitConfig,
-  repoPublic,
-} from "@/lib/shared";
+import { pageJsonLd, pageMetadata } from "@/lib/seo";
+import { getPageMarkdownUrl, gitConfig, repoPublic } from "@/lib/shared";
 import { source } from "@/lib/source";
 
 export default async function Page(props: PageProps<"/[[...slug]]">) {
@@ -47,6 +43,13 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
       // in RTL: rotate only the breadcrumb's arrows (2026-11-02).
       breadcrumb={{ className: "rtl:[&>svg]:rotate-180" }}
     >
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: our own front matter, with "<" escaped
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(pageJsonLd(page)).replace(/</g, "\\u003c"),
+        }}
+      />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{description}</DocsDescription>
       <ChallengeBadges
@@ -93,12 +96,5 @@ export async function generateMetadata(
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  return {
-    // The home page title is the site name; skip the "%s | site" template there.
-    title: page.url === "/" ? { absolute: page.data.title } : page.data.title,
-    description: page.data.description,
-    openGraph: {
-      images: getPageImageUrl(page).url,
-    },
-  };
+  return pageMetadata(page);
 }

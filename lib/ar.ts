@@ -78,6 +78,48 @@ export const acceptedCount = (n: number) =>
     genitive: "حل مقبول",
   });
 
+// Search metadata (lib/seo.ts): facts, so simple MSA. "حل تحدي <title> بـ
+// Python" follows what a learner types in Google.
+const levelPlural: Record<string, string> = {
+  easy: "السهلة",
+  medium: "المتوسطة",
+  hard: "الصعبة",
+};
+const withLanguages = (languages: string[]) =>
+  languages.length ? ` بـ ${languages.join(" و")}` : "";
+const named = (title: string) =>
+  title.startsWith("تحدي ") ? title : `تحدي ${title}`;
+
+export const seo = {
+  homeTitle: (languages: string[]) =>
+    `حلول تحديات كودرهب${withLanguages(languages)}`,
+  homeDescription: (n: number, languages: string[]) =>
+    `${acceptedCount(n)} لتحديات كودرهب${withLanguages(languages)}: السهلة والمتوسطة والصعبة وتحديات المسابقات، مع نصوص التحديات وأمثلتها.`,
+  // An activity can reuse a general challenge under the same title, so its
+  // name replaces the languages there and keeps each title unique.
+  solvedTitle: (title: string, languages: string[], activity?: string) =>
+    `حل ${named(title)}${activity ? ` من ${activity}` : withLanguages(languages)}`,
+  openTitle: (title: string) => `${named(title)} من كودرهب`,
+  challenge: (level?: string, points?: number, activity?: string) =>
+    [
+      `تحدٍ ${level ? `${levelLabel[level]} ` : ""}من ${activity ? `${activity} في كودرهب` : "كودرهب"}`,
+      points === undefined ? "" : `(${pointCount(points)})`,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  solution: (languages: string[]) => `مع حل مقبول${withLanguages(languages)}`,
+  challengesTitle: (level?: string) =>
+    `حلول تحديات كودرهب${level ? ` ${levelPlural[level]}` : ""}`,
+  challengesDescription: (n: number, languages: string[], level?: string) =>
+    `${acceptedCount(n)} لتحديات كودرهب${level ? ` ${levelPlural[level]}` : ""}${withLanguages(languages)}، مع نصوص التحديات وأمثلتها.`,
+  activitiesTitle: "حلول مسابقات كودرهب",
+  activitiesDescription: (n: number, languages: string[]) =>
+    `${acceptedCount(n)} لتحديات مسابقات كودرهب${withLanguages(languages)}، مع نصوص التحديات وأمثلتها.`,
+  activityTitle: (title: string) => `حلول ${title} في كودرهب`,
+  activityDescription: (n: number, title: string, languages: string[]) =>
+    `${acceptedCount(n)} في ${title} على كودرهب${withLanguages(languages)}، مع نصوص التحديات وأمثلتها.`,
+};
+
 // Fumadocs UI strings (keys from fumadocs-ui .translations). Buttons are
 // imperatives; status messages are MSA. "تم النسخ" is the fixed UI form for
 // "Copied" (review 2026-10-19: "منسوخ" also means "abrogated").

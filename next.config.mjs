@@ -29,16 +29,15 @@ const config = {
   },
   reactStrictMode: true,
   async headers() {
-    // Covers every response (pages, llms.txt, images); the robots meta tag in
-    // app/layout.tsx covers HTML for crawlers that ignore headers.
-    return site.indexable
-      ? []
-      : [
-          {
-            source: "/:path*",
-            headers: [{ key: "X-Robots-Tag", value: "noindex" }],
-          },
-        ];
+    // The Markdown copies of the pages and the search index must not compete
+    // with the pages in search results. The pages set their own robots tag.
+    const hidden = site.indexable
+      ? ["/llms.mdx/:path*", "/llms.txt", "/llms-full.txt", "/api/:path*"]
+      : ["/:path*"];
+    return hidden.map((source) => ({
+      source,
+      headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+    }));
   },
   async redirects() {
     // The deployment's own root URL would otherwise be a bare 404.

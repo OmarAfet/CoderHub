@@ -46,6 +46,13 @@ Register (decided 2026-10-19): mixed. Titles, questions and buttons in white Sau
 and labels in simple MSA. The UI strings are in `lib/ar.ts` (with the number agreement of counted nouns:
 5 نقاط، 20 نقطة، 184 تحديًا). The problem statements stay as CoderHub wrote them.
 
+## Search metadata
+
+`lib/seo.ts` builds the title, description, canonical URL, Open Graph and X tags, JSON-LD and robots tag of
+every page from its front matter (Arabic text in `lib/ar.ts`). `app/sitemap.ts` lists the solved pages at
+`/coderhub/sitemap.xml`; the personal site's `robots.txt` points to it. `app/og` draws one share image per
+page with the first lines of the solution (decided 2026-12-23; same design as ctf-writeups).
+
 ## Order
 
 Entries are listed newest first by `date` (`lib/sort-by-date.ts`, same rule as ctf-writeups). The levels and
